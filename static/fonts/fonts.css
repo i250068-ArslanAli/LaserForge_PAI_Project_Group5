@@ -1,0 +1,42 @@
+/* Fonts are bundled so the page works with no internet at the venue.
+   Latin subset, from Google Fonts (SIL Open Font License). */
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 400 700;  /* variable font: one file, every weight */
+  font-display: swap;
+  src: url("archivo.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Archivo Black";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("archivo-black.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Big Shoulders Stencil Display";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("big-shoulders-stencil-display-800.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Caveat";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("caveat-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fraunces-700.woff2") format("woff2");
+}

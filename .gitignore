@@ -1,0 +1,5 @@
+.venv_ai/
+ml_module/data/
+__pycache__/
+ml_module/__pycache__/
+*.pyc

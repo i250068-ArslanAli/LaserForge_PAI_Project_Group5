@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#C9CDD2">
+  <title>Laser Engraver</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='fonts/fonts.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <header class="masthead">
+    <h1 class="wordmark">Laser Engraver</h1>
+    <p class="tagline">Make a design, check how it burns, send it to the laser.</p>
+  </header>
+
+  <main class="station">
+    <!-- The laser bed: the paper sheet sits on a honeycomb bed -->
+    <section class="bed" aria-label="Burn preview">
+      <div class="sheet" id="sheet">
+        <canvas id="preview" width="1000" height="1000" aria-label="Preview of the design as it will burn on paper"></canvas>
+        <p class="sheet-hint" id="hint">Draw here with your finger or mouse</p>
+        <div class="brush" id="brush" hidden></div>
+      </div>
+      <p class="bed-note" id="bed-note">Dark areas are where the laser burns the paper.</p>
+    </section>
+
+    <!-- Controls -->
+    <section class="panel" aria-label="Design controls">
+      <div class="tabs" role="tablist" aria-label="How do you want to start?">
+        <button role="tab" id="tab-draw" aria-controls="pane-draw" aria-selected="true" data-mode="draw">Draw</button>
+        <button role="tab" id="tab-photo" aria-controls="pane-photo" aria-selected="false" tabindex="-1" data-mode="photo">Photo</button>
+        <button role="tab" id="tab-text" aria-controls="pane-text" aria-selected="false" tabindex="-1" data-mode="text">Text</button>
+        <button role="tab" id="tab-library" aria-controls="pane-library" aria-selected="false" tabindex="-1" data-mode="library">Library</button>
+      </div>
+
+      <!-- Draw -->
+      <div class="pane" role="tabpanel" id="pane-draw" aria-labelledby="tab-draw">
+        <fieldset class="field">
+          <legend>Tool</legend>
+          <div class="toggle">
+            <label>
+              <input type="radio" name="tool" value="pen" checked>
+              <span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L15.8 4.8a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8 4 20z" /><path d="M14 6.6l3.4 3.4" /></svg>
+                Pen
+              </span>
+            </label>
+            <label>
+              <input type="radio" name="tool" value="eraser">
+              <span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 20h11" /><path d="M5.6 15.4l8.8-8.8a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 19.1H8.4l-2.8-2.9a.6.6 0 0 1 0-.8z" /><path d="M9.6 11.4l5 5" /></svg>
+                Eraser
+              </span>
+            </label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend>Size</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="size" value="5"><span><i class="dot" style="--d:4px"></i>Fine</span></label>
+            <label class="chip"><input type="radio" name="size" value="12" checked><span><i class="dot" style="--d:8px"></i>Medium</span></label>
+            <label class="chip"><input type="radio" name="size" value="26"><span><i class="dot" style="--d:14px"></i>Bold</span></label>
+          </div>
+        </fieldset>
+        <div class="row">
+          <button class="btn-quiet" id="undo" type="button" disabled>Undo</button>
+          <button class="btn-quiet" id="redo" type="button" disabled>Redo</button>
+          <button class="btn-quiet" id="clear" type="button" disabled>Clear</button>
+        </div>
+
+        <!-- AI Smart Assist -->
+        <div class="field" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.1);">
+          <button class="btn-quiet" id="ai-detect" type="button" disabled style="width: 100%;">AI Smart Assist</button>
+          <div id="ai-suggestion" hidden style="margin-top: 8px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+              <span id="ai-label" style="font-size: 0.9em; font-weight: 600;"></span>
+              <button class="btn-quiet" id="ai-apply" type="button">Use clean shape</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Photo -->
+      <div class="pane" role="tabpanel" id="pane-photo" aria-labelledby="tab-photo" hidden>
+        <label class="drop" for="photo-input">
+          <input type="file" id="photo-input" accept="image/*">
+          <strong id="photo-label">Choose a photo</strong>
+          <span>or take one with your camera</span>
+        </label>
+        <div class="adjust" id="photo-adjust" hidden>
+          <div class="field">
+            <label for="zoom" class="field-label">Zoom <output id="zoom-out" for="zoom">100%</output></label>
+            <input type="range" id="zoom" min="100" max="400" step="5" value="100">
+          </div>
+          <fieldset class="field">
+            <legend>Style</legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="style" value="dots" checked><span>Shaded</span></label>
+              <label class="chip"><input type="radio" name="style" value="solid"><span>Solid</span></label>
+              <label class="chip"><input type="checkbox" id="invert"><span>Invert</span></label>
+            </div>
+          </fieldset>
+          <div class="field">
+            <label for="darkness" class="field-label">Darkness <output id="darkness-out" for="darkness">50</output></label>
+            <input type="range" id="darkness" min="0" max="100" value="50">
+          </div>
+        </div>
+      </div>
+
+      <!-- Text -->
+      <div class="pane" role="tabpanel" id="pane-text" aria-labelledby="tab-text" hidden>
+        <div class="field">
+          <label for="text-input" class="field-label">Your text</label>
+          <textarea id="text-input" rows="2" maxlength="40" placeholder="A name or a short message"></textarea>
+        </div>
+        <fieldset class="field">
+          <legend>Lettering</legend>
+          <div class="chips fonts">
+            <label class="chip"><input type="radio" name="font" value="hand" checked><span style="font-family:Caveat,cursive;font-size:1.25em">Handwritten</span></label>
+            <label class="chip"><input type="radio" name="font" value="serif"><span style="font-family:Fraunces,Georgia,serif">Classic</span></label>
+            <label class="chip"><input type="radio" name="font" value="block"><span style="font-family:'Archivo Black',Impact,sans-serif">Block</span></label>
+            <label class="chip"><input type="radio" name="font" value="stencil"><span style="font-family:'Big Shoulders Stencil Display',Impact,sans-serif">Stencil</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend>Size</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="text-size" value="s"><span>Small</span></label>
+            <label class="chip"><input type="radio" name="text-size" value="m"><span>Medium</span></label>
+            <label class="chip"><input type="radio" name="text-size" value="l" checked><span>Large</span></label>
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- Library -->
+      <div class="pane" role="tabpanel" id="pane-library" aria-labelledby="tab-library" hidden>
+        {% if designs %}
+        <div class="library" role="radiogroup" aria-label="Ready-made designs">
+          {% for design in designs %}
+          <label class="tile">
+            <input type="radio" name="design" value="{{ url_for('static', filename='built_in_designs/' + design) }}">
+            <img src="{{ url_for('static', filename='built_in_designs/' + design) }}" alt="" loading="lazy">
+            <span>{{ design.rsplit('.', 1)[0] | replace('_', ' ') | replace('-', ' ') | capitalize }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        <fieldset class="field">
+          <legend>Size</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="library-size" value="s"><span>Small</span></label>
+            <label class="chip"><input type="radio" name="library-size" value="m"><span>Medium</span></label>
+            <label class="chip"><input type="radio" name="library-size" value="l" checked><span>Large</span></label>
+          </div>
+        </fieldset>
+        {% else %}
+        <p class="empty">No designs yet. Add PNG or JPG files to <code>static/built_in_designs</code>.</p>
+        {% endif %}
+      </div>
+
+      <div class="send">
+        <button class="btn-burn" id="send" type="button" disabled>Send to laser</button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
